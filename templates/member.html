@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>{{ member }} — RAJ DOCUMENTS</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --primary: {{ color.primary }};
+    --glow:    {{ color.glow }};
+    --grad:    {{ color.grad }};
+  }
+  body{
+    min-height:100vh;background:#07080f;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    overflow-x:hidden;
+  }
+  .bg{
+    position:fixed;inset:0;
+    background:radial-gradient(ellipse at 20% 30%,#0d1f3c 0%,transparent 60%),
+               radial-gradient(ellipse at 80% 70%,#1a0a2e 0%,transparent 60%),
+               #07080f;
+    z-index:0;
+  }
+
+  /* ── Header ─────────────── */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(7,8,15,0.85);backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(255,255,255,0.06);
+    padding:16px 32px;
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  }
+  .back{
+    color:rgba(255,255,255,0.5);text-decoration:none;
+    font-size:20px;transition:.2s;padding:4px;
+  }
+  .back:hover{color:var(--primary);}
+  .header-name{
+    font-size:20px;font-weight:800;letter-spacing:3px;
+    color:var(--primary);text-shadow:0 0 16px var(--glow);
+    flex:1;
+  }
+
+  .search-wrap{
+    position:relative;flex:1;max-width:320px;
+  }
+  .search-wrap input{
+    width:100%;padding:10px 40px 10px 16px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;color:#fff;font-size:14px;outline:none;
+    transition:.3s;
+  }
+  .search-wrap input:focus{
+    border-color:var(--primary);
+    box-shadow:0 0 0 3px var(--glow);
+  }
+  .search-wrap span{
+    position:absolute;right:12px;top:50%;transform:translateY(-50%);
+    color:rgba(255,255,255,0.3);font-size:16px;pointer-events:none;
+  }
+
+  .btn-add{
+    padding:10px 22px;
+    background:var(--grad);
+    border:1px solid var(--primary);
+    border-radius:10px;color:var(--primary);
+    font-size:13px;font-weight:700;letter-spacing:1px;
+    cursor:pointer;transition:.2s;white-space:nowrap;
+  }
+  .btn-add:hover{
+    background:var(--primary);color:#07080f;
+    box-shadow:0 0 20px var(--glow);
+  }
+
+  /* ── Grid ─────────────────── */
+  main{
+    position:relative;z-index:10;
+    padding:32px;
+  }
+  .doc-count{
+    color:rgba(255,255,255,0.3);font-size:12px;
+    letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;
+  }
+  .doc-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:20px;
+  }
+  .empty{
+    grid-column:1/-1;
+    text-align:center;padding:80px 0;
+    color:rgba(255,255,255,0.2);font-size:14px;
+    letter-spacing:2px;
+  }
+  .empty-icon{font-size:48px;display:block;margin-bottom:12px;opacity:.4;}
+
+  .doc-card{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.07);
+    border-radius:16px;overflow:hidden;
+    transition:transform .25s, box-shadow .25s;
+    position:relative;
+  }
+  .doc-card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 40px var(--glow),0 0 0 1px var(--primary);
+    border-color:var(--primary);
+  }
+
+  .doc-thumb{
+    height:160px;background:rgba(255,255,255,0.03);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;position:relative;cursor:pointer;
+  }
+  .doc-thumb img{
+    width:100%;height:100%;object-fit:cover;
+    transition:transform .3s;
+  }
+  .doc-card:hover .doc-thumb img{transform:scale(1.05);}
+  .doc-thumb-icon{font-size:48px;opacity:0.5;}
+
+  .doc-overlay{
+    position:absolute;inset:0;background:rgba(0,0,0,0.6);
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;transition:.2s;
+  }
+  .doc-thumb:hover .doc-overlay{opacity:1;}
+  .view-btn{
+    padding:8px 18px;background:var(--primary);border:none;
+    border-radius:8px;color:#07080f;font-weight:700;cursor:pointer;font-size:13px;
+  }
+
+  .doc-info{
+    padding:14px 16px;
+  }
+  .doc-name{
+    font-size:14px;font-weight:600;color:#fff;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    margin-bottom:4px;
+  }
+  .doc-date{font-size:11px;color:rgba(255,255,255,0.3);}
+
+  .doc-actions{
+    display:flex;gap:6px;padding:0 16px 14px;
+  }
+  .act-btn{
+    flex:1;padding:7px;border:1px solid rgba(255,255,255,0.1);
+    border-radius:8px;background:transparent;
+    color:rgba(255,255,255,0.4);font-size:12px;
+    cursor:pointer;transition:.2s;text-align:center;
+  }
+  .act-btn:hover{color:var(--primary);border-color:var(--primary);}
+  .act-btn.del:hover{color:#ff6b6b;border-color:#ff6b6b;}
+
+  /* ── Modals ─────────────── */
+  .modal-bg{
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);
+    z-index:999;align-items:center;justify-content:center;
+  }
+  .modal-bg.open{display:flex;}
+  .modal{
+    background:#0f1018;border:1px solid rgba(255,255,255,0.1);
+    border-radius:20px;padding:36px;width:90%;max-width:480px;
+    position:relative;
+    box-shadow:0 0 60px var(--glow);
+  }
+  .modal h2{
+    font-size:16px;font-weight:700;letter-spacing:2px;
+    color:var(--primary);margin-bottom:24px;text-transform:uppercase;
+  }
+  .modal-close{
+    position:absolute;top:16px;right:20px;
+    background:none;border:none;color:rgba(255,255,255,0.4);
+    font-size:22px;cursor:pointer;transition:.2s;
+  }
+  .modal-close:hover{color:#ff6b6b;}
+
+  .tab-row{display:flex;gap:8px;margin-bottom:20px;}
+  .tab{
+    flex:1;padding:10px;border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;background:transparent;color:rgba(255,255,255,0.5);
+    font-size:13px;cursor:pointer;transition:.2s;text-align:center;
+  }
+  .tab.active{background:var(--grad);border-color:var(--primary);color:var(--primary);}
+
+  .upload-area{
+    border:2px dashed rgba(255,255,255,0.15);border-radius:12px;
+    padding:36px;text-align:center;cursor:pointer;
+    transition:.3s;margin-bottom:16px;
+    position:relative;
+  }
+  .upload-area:hover{border-color:var(--primary);}
+  .upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+  .upload-area p{color:rgba(255,255,255,0.3);font-size:13px;margin-top:8px;}
+  .upload-area .u-icon{font-size:36px;}
+  #preview-img{max-width:100%;border-radius:8px;display:none;margin-bottom:12px;}
+
+  /* camera */
+  #camera-wrap{display:none;margin-bottom:16px;}
+  #camera-feed{width:100%;border-radius:12px;background:#000;}
+  #canvas-out{display:none;}
+  #captured-preview{
+    max-width:100%;border-radius:12px;
+    display:none;margin-top:10px;border:2px solid var(--primary);
+  }
+
+  .inp{
+    width:100%;padding:12px 16px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;color:#fff;font-size:14px;outline:none;
+    transition:.3s;margin-bottom:14px;
+  }
+  .inp:focus{border-color:var(--primary);}
+
+  .modal-actions{display:flex;gap:10px;}
+  .m-btn{
+    flex:1;padding:12px;border:1px solid var(--primary);
+    border-radius:10px;background:var(--grad);
+    color:var(--primary);font-weight:700;font-size:14px;
+    cursor:pointer;transition:.2s;
+  }
+  .m-btn:hover{background:var(--primary);color:#07080f;}
+  .m-btn-sec{
+    padding:12px 20px;border:1px solid rgba(255,255,255,0.15);
+    border-radius:10px;background:transparent;
+    color:rgba(255,255,255,0.4);font-size:14px;cursor:pointer;
+    transition:.2s;
+  }
+  .m-btn-sec:hover{border-color:rgba(255,255,255,0.3);color:#fff;}
+
+  /* lightbox */
+  #lightbox{
+    display:none;position:fixed;inset:0;
+    background:rgba(0,0,0,0.92);z-index:1200;
+    align-items:center;justify-content:center;cursor:pointer;
+  }
+  #lightbox.open{display:flex;}
+  #lightbox img{max-width:90%;max-height:90vh;border-radius:12px;}
+
+  .toast{
+    position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    border-radius:12px;padding:12px 24px;
+    color:#fff;font-size:13px;z-index:9999;
+    opacity:0;transition:opacity .3s;pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+
+  /* progress */
+  #upload-progress{
+    height:4px;background:var(--grad);border-radius:2px;
+    width:0;transition:width .3s;margin-bottom:12px;
+    display:none;
+  }
+
+  @media(max-width:600px){
+    main{padding:16px;}
+    header{padding:12px 16px;}
+    .doc-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<header>
+  <a href="/dashboard" class="back">←</a>
+  <div class="header-name">{{ member }}</div>
+
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search documents…" oninput="searchDocs()"/>
+    <span>🔍</span>
+  </div>
+
+  <button class="btn-add" onclick="openAddModal()">+ Add</button>
+</header>
+
+<main>
+  <div class="doc-count" id="docCount"></div>
+  <div class="doc-grid" id="docGrid">
+    {% if docs %}
+      {% for doc in docs %}
+      <div class="doc-card" data-id="{{ doc.id }}" data-name="{{ doc.name }}" data-type="{{ doc.type }}" data-url="{{ doc.url }}">
+        <div class="doc-thumb" onclick="{% if doc.type == 'image' %}openLightbox('{{ doc.url }}'){% else %}window.open('{{ doc.url }}','_blank'){% endif %}">
+          {% if doc.type == 'image' %}
+            <img src="{{ doc.url }}" alt="{{ doc.name }}" loading="lazy"/>
+          {% else %}
+            <div class="doc-thumb-icon">📄</div>
+          {% endif %}
+          <div class="doc-overlay"><button class="view-btn">View</button></div>
+        </div>
+        <div class="doc-info">
+          <div class="doc-name">{{ doc.name }}</div>
+          <div class="doc-date">{{ doc.created_at }}</div>
+        </div>
+        <div class="doc-actions">
+          <button class="act-btn" onclick="renameDoc('{{ doc.id }}','{{ doc.name }}')">✏️ Rename</button>
+          <button class="act-btn del" onclick="deleteDoc('{{ doc.id }}','{{ doc.name }}')">🗑 Delete</button>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty">
+        <span class="empty-icon">📂</span>
+        No documents yet. Add your first one!
+      </div>
+    {% endif %}
+  </div>
+</main>
+
+<!-- Add Modal -->
+<div class="modal-bg" id="addModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAddModal()">✕</button>
+    <h2>Add Document</h2>
+
+    <div class="tab-row">
+      <button class="tab active" id="tab-upload" onclick="switchTab('upload')">📁 Upload File</button>
+      <button class="tab" id="tab-camera" onclick="switchTab('camera')">📷 Live Camera</button>
+    </div>
+
+    <!-- Upload tab -->
+    <div id="panel-upload">
+      <div id="upload-progress"></div>
+      <div class="upload-area" id="dropZone">
+        <input type="file" id="fileInput" accept="image/*,application/pdf,.doc,.docx,.txt,.mp4"
+               onchange="previewFile(this)"/>
+        <div class="u-icon">☁️</div>
+        <p>Tap to select or drag & drop<br><small>Images, PDF, Docs, Video</small></p>
+      </div>
+      <img id="preview-img"/>
+    </div>
+
+    <!-- Camera tab -->
+    <div id="panel-camera" style="display:none;">
+      <div id="camera-wrap">
+        <video id="camera-feed" autoplay playsinline></video>
+      </div>
+      <canvas id="canvas-out"></canvas>
+      <img id="captured-preview"/>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="m-btn" id="startCamBtn" onclick="startCamera()">Start Camera</button>
+        <button class="m-btn" id="snapBtn" onclick="snapPhoto()" style="display:none;">📸 Snap</button>
+        <button class="m-btn" id="retakeBtn" onclick="retake()" style="display:none;">↩ Retake</button>
+      </div>
+    </div>
+
+    <input class="inp" type="text" id="docNameInput" placeholder="Document name…"/>
+
+    <div class="modal-actions">
+      <button class="m-btn-sec" onclick="closeAddModal()">Cancel</button>
+      <button class="m-btn" onclick="submitAdd()">Save →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rename Modal -->
+<div class="modal-bg" id="renameModal">
+  <div class="modal" style="max-width:380px;">
+    <button class="modal-close" onclick="closeRenameModal()">✕</button>
+    <h2>Rename Document</h2>
+    <input class="inp" type="text" id="renameInput" placeholder="New name…"/>
+    <div class="modal-actions">
+      <button class="m-btn-sec" onclick="closeRenameModal()">Cancel</button>
+      <button class="m-btn" onclick="submitRename()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="modal-bg" id="deleteModal">
+  <div class="modal" style="max-width:360px;">
+    <button class="modal-close" onclick="closeDeleteModal()">✕</button>
+    <h2>Delete?</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:24px;" id="deleteMsg"></p>
+    <div class="modal-actions">
+      <button class="m-btn-sec" onclick="closeDeleteModal()">Cancel</button>
+      <button class="m-btn" style="border-color:#ff6b6b;color:#ff6b6b;" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" onclick="closeLightbox()">
+  <img id="lightbox-img" src="" alt=""/>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const MEMBER = '{{ member }}';
+  let currentRenameId = null;
+  let currentDeleteId = null;
+  let cameraStream    = null;
+  let capturedBlob    = null;
+  let activeTab       = 'upload';
+
+  // ── Count ─────────────────────────────────────────────────
+  function updateCount(){
+    const cards = document.querySelectorAll('.doc-card');
+    const c = document.getElementById('docCount');
+    c.textContent = `${cards.length} document${cards.length!==1?'s':''}`;
+  }
+  updateCount();
+
+  // ── Toast ─────────────────────────────────────────────────
+  function toast(msg){
+    const t=document.getElementById('toast');
+    t.textContent=msg;t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2500);
+  }
+
+  // ── Lightbox ───────────────────────────────────────────────
+  function openLightbox(url){
+    document.getElementById('lightbox-img').src=url;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+
+  // ── Add Modal ──────────────────────────────────────────────
+  function openAddModal(){
+    document.getElementById('addModal').classList.add('open');
+    document.getElementById('docNameInput').value='';
+    resetUploadPanel();
+    stopCamera();
+  }
+  function closeAddModal(){
+    document.getElementById('addModal').classList.remove('open');
+    stopCamera();
+  }
+
+  function switchTab(tab){
+    activeTab=tab;
+    document.getElementById('tab-upload').classList.toggle('active',tab==='upload');
+    document.getElementById('tab-camera').classList.toggle('active',tab==='camera');
+    document.getElementById('panel-upload').style.display=tab==='upload'?'':'none';
+    document.getElementById('panel-camera').style.display=tab==='camera'?'':'none';
+    if(tab==='camera') stopCamera();
+    if(tab==='upload') resetUploadPanel();
+  }
+
+  // ── Upload ─────────────────────────────────────────────────
+  function previewFile(input){
+    const file=input.files[0];
+    if(!file) return;
+    if(!document.getElementById('docNameInput').value){
+      document.getElementById('docNameInput').value=file.name.replace(/\.[^/.]+$/,'');
+    }
+    if(file.type.startsWith('image/')){
+      const r=new FileReader();
+      r.onload=e=>{
+        const img=document.getElementById('preview-img');
+        img.src=e.target.result;img.style.display='block';
+      };
+      r.readAsDataURL(file);
+    }
+  }
+
+  function resetUploadPanel(){
+    document.getElementById('fileInput').value='';
+    document.getElementById('preview-img').style.display='none';
+    document.getElementById('upload-progress').style.display='none';
+    document.getElementById('upload-progress').style.width='0';
+    capturedBlob=null;
+  }
+
+  // ── Camera ─────────────────────────────────────────────────
+  async function startCamera(){
+    try{
+      cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+      const vid=document.getElementById('camera-feed');
+      vid.srcObject=cameraStream;
+      document.getElementById('camera-wrap').style.display='block';
+      document.getElementById('startCamBtn').style.display='none';
+      document.getElementById('snapBtn').style.display='';
+      document.getElementById('captured-preview').style.display='none';
+      document.getElementById('retakeBtn').style.display='none';
+    } catch(e){
+      toast('Camera access denied.');
+    }
+  }
+
+  function snapPhoto(){
+    const vid=document.getElementById('camera-feed');
+    const canvas=document.getElementById('canvas-out');
+    canvas.width=vid.videoWidth;canvas.height=vid.videoHeight;
+    canvas.getContext('2d').drawImage(vid,0,0);
+    const dataUrl=canvas.toDataURL('image/jpeg',0.9);
+    capturedBlob=dataUrl;
+    const preview=document.getElementById('captured-preview');
+    preview.src=dataUrl;preview.style.display='block';
+    document.getElementById('snapBtn').style.display='none';
+    document.getElementById('retakeBtn').style.display='';
+    if(!document.getElementById('docNameInput').value)
+      document.getElementById('docNameInput').value='Camera Capture '+new Date().toLocaleTimeString();
+    stopCameraFeed();
+  }
+
+  function retake(){
+    capturedBlob=null;
+    document.getElementById('captured-preview').style.display='none';
+    startCamera();
+  }
+
+  function stopCamera(){
+    if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+    document.getElementById('camera-wrap').style.display='none';
+    document.getElementById('startCamBtn').style.display='';
+    document.getElementById('snapBtn').style.display='none';
+    document.getElementById('retakeBtn').style.display='none';
+    document.getElementById('captured-preview').style.display='none';
+    capturedBlob=null;
+  }
+
+  function stopCameraFeed(){
+    if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+  }
+
+  // ── Submit add ─────────────────────────────────────────────
+  async function submitAdd(){
+    const name = document.getElementById('docNameInput').value.trim() || 'Untitled';
+
+    if(activeTab==='camera'){
+      if(!capturedBlob){toast('Snap a photo first.');return;}
+      const res=await fetch(`/camera/${MEMBER}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({image_data:capturedBlob,doc_name:name})
+      });
+      const data=await res.json();
+      if(data.success){appendCard(data.doc);closeAddModal();toast('📸 Photo saved!');}
+      return;
+    }
+
+    // file upload
+    const fileInput=document.getElementById('fileInput');
+    if(!fileInput.files.length){toast('Select a file first.');return;}
+    const formData=new FormData();
+    formData.append('file',fileInput.files[0]);
+    formData.append('doc_name',name);
+
+    const prog=document.getElementById('upload-progress');
+    prog.style.display='block';prog.style.width='30%';
+
+    const res=await fetch(`/upload/${MEMBER}`,{method:'POST',body:formData});
+    prog.style.width='100%';
+    setTimeout(()=>{prog.style.display='none';prog.style.width='0';},400);
+
+    const data=await res.json();
+    if(data.success){appendCard(data.doc);closeAddModal();toast('✅ Saved!');}
+    else toast('Upload failed.');
+  }
+
+  // ── Append card to grid ────────────────────────────────────
+  function appendCard(doc){
+    const grid=document.getElementById('docGrid');
+    // remove empty state
+    const empty=grid.querySelector('.empty');
+    if(empty)empty.remove();
+
+    const isImg = doc.type==='image';
+    const thumb = isImg
+      ? `<img src="${doc.url}" alt="${doc.name}" loading="lazy"/>`
+      : `<div class="doc-thumb-icon">📄</div>`;
+    const click = isImg
+      ? `openLightbox('${doc.url}')`
+      : `window.open('${doc.url}','_blank')`;
+
+    const card=document.createElement('div');
+    card.className='doc-card';
+    card.dataset.id=doc.id;card.dataset.name=doc.name;
+    card.dataset.type=doc.type;card.dataset.url=doc.url;
+    card.innerHTML=`
+      <div class="doc-thumb" onclick="${click}">
+        ${thumb}
+        <div class="doc-overlay"><button class="view-btn">View</button></div>
+      </div>
+      <div class="doc-info">
+        <div class="doc-name">${doc.name}</div>
+        <div class="doc-date">${doc.created_at}</div>
+      </div>
+      <div class="doc-actions">
+        <button class="act-btn" onclick="renameDoc('${doc.id}','${doc.name}')">✏️ Rename</button>
+        <button class="act-btn del" onclick="deleteDoc('${doc.id}','${doc.name}')">🗑 Delete</button>
+      </div>
+    `;
+    grid.prepend(card);
+    updateCount();
+  }
+
+  // ── Rename ──────────────────────────────────────────────────
+  function renameDoc(id,name){
+    currentRenameId=id;
+    document.getElementById('renameInput').value=name;
+    document.getElementById('renameModal').classList.add('open');
+  }
+  function closeRenameModal(){document.getElementById('renameModal').classList.remove('open');}
+  async function submitRename(){
+    const name=document.getElementById('renameInput').value.trim();
+    if(!name||!currentRenameId)return;
+    await fetch(`/rename/${MEMBER}/${currentRenameId}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name})
+    });
+    // update DOM
+    const card=document.querySelector(`.doc-card[data-id="${currentRenameId}"]`);
+    if(card){card.querySelector('.doc-name').textContent=name;card.dataset.name=name;}
+    closeRenameModal();toast('✅ Renamed!');
+  }
+
+  // ── Delete ──────────────────────────────────────────────────
+  function deleteDoc(id,name){
+    currentDeleteId=id;
+    document.getElementById('deleteMsg').textContent=`"${name}" will be permanently removed.`;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+  function closeDeleteModal(){document.getElementById('deleteModal').classList.remove('open');}
+  async function confirmDelete(){
+    if(!currentDeleteId)return;
+    await fetch(`/delete/${MEMBER}/${currentDeleteId}`,{method:'DELETE'});
+    const card=document.querySelector(`.doc-card[data-id="${currentDeleteId}"]`);
+    if(card)card.remove();
+    updateCount();
+    closeDeleteModal();toast('🗑 Deleted.');
+    if(!document.querySelectorAll('.doc-card').length){
+      document.getElementById('docGrid').innerHTML=
+        '<div class="empty"><span class="empty-icon">📂</span>No documents yet. Add your first one!</div>';
+    }
+  }
+
+  // ── Search ──────────────────────────────────────────────────
+  let searchTimer;
+  async function searchDocs(){
+    const q=document.getElementById('searchInput').value.trim();
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(async()=>{
+      const res=await fetch(`/search/${MEMBER}?q=${encodeURIComponent(q)}`);
+      const data=await res.json();
+      const grid=document.getElementById('docGrid');
+      grid.innerHTML='';
+      if(!data.docs.length){
+        grid.innerHTML='<div class="empty"><span class="empty-icon">🔍</span>No results found.</div>';
+        return;
+      }
+      data.docs.forEach(doc=>{
+        const isImg=doc.type==='image';
+        const thumb=isImg?`<img src="${doc.url}" loading="lazy"/>`:`<div class="doc-thumb-icon">📄</div>`;
+        const click=isImg?`openLightbox('${doc.url}')`:`window.open('${doc.url}','_blank')`;
+        const card=document.createElement('div');
+        card.className='doc-card';
+        card.dataset.id=doc.id;
+        card.innerHTML=`
+          <div class="doc-thumb" onclick="${click}">${thumb}<div class="doc-overlay"><button class="view-btn">View</button></div></div>
+          <div class="doc-info"><div class="doc-name">${doc.name}</div><div class="doc-date">${doc.created_at}</div></div>
+          <div class="doc-actions">
+            <button class="act-btn" onclick="renameDoc('${doc.id}','${doc.name}')">✏️ Rename</button>
+            <button class="act-btn del" onclick="deleteDoc('${doc.id}','${doc.name}')">🗑 Delete</button>
+          </div>`;
+        grid.appendChild(card);
+      });
+      updateCount();
+    },300);
+  }
+
+  // ── Close modals on bg click ───────────────────────────────
+  document.querySelectorAll('.modal-bg').forEach(bg=>{
+    bg.addEventListener('click',e=>{
+      if(e.target===bg){
+        bg.classList.remove('open');
+        stopCamera();
+      }
+    });
+  });
+
+  // ── Keyboard esc ──────────────────────────────────────────
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      document.querySelectorAll('.modal-bg').forEach(b=>b.classList.remove('open'));
+      closeLightbox();stopCamera();
+    }
+  });
+</script>
+</body>
+</html>
