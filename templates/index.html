@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RAJ DOCUMENTS — Family</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    min-height:100vh;
+    background:#07080f;
+    font-family:'Segoe UI',system-ui,sans-serif;
+    overflow-x:hidden;
+  }
+  .bg{
+    position:fixed;inset:0;
+    background:radial-gradient(ellipse at 10% 20%,#0d1f3c 0%,transparent 55%),
+               radial-gradient(ellipse at 90% 80%,#1a0a2e 0%,transparent 55%),
+               #07080f;
+    z-index:0;
+  }
+  .stars{position:fixed;inset:0;z-index:0;pointer-events:none;}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle 3s infinite alternate;}
+  @keyframes twinkle{0%{opacity:.1;}100%{opacity:.6;}}
+
+  header{
+    position:relative;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:24px 40px;
+    border-bottom:1px solid rgba(255,215,0,0.1);
+    background:rgba(0,0,0,0.3);backdrop-filter:blur(10px);
+  }
+  .brand{
+    display:flex;align-items:center;gap:14px;
+  }
+  .brand-icon{font-size:32px;filter:drop-shadow(0 0 10px rgba(255,215,0,0.5));}
+  .brand h1{
+    font-size:20px;font-weight:800;letter-spacing:3px;
+    background:linear-gradient(135deg,#ffd700,#fff9c4,#ffa500);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .brand p{font-size:11px;color:rgba(255,255,255,0.4);letter-spacing:2px;}
+  .logout{
+    padding:8px 20px;border:1px solid rgba(255,255,255,0.15);
+    border-radius:8px;color:rgba(255,255,255,0.5);
+    text-decoration:none;font-size:12px;letter-spacing:1px;
+    transition:.2s;
+  }
+  .logout:hover{border-color:rgba(255,100,100,0.5);color:#ff6b6b;}
+
+  main{
+    position:relative;z-index:10;
+    display:flex;flex-direction:column;align-items:center;
+    padding:60px 40px;
+  }
+  .subtitle{
+    font-size:13px;color:rgba(255,255,255,0.3);
+    letter-spacing:4px;text-transform:uppercase;
+    margin-bottom:60px;
+  }
+
+  .family-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:28px;
+    max-width:800px;width:100%;
+  }
+
+  .member-card{
+    position:relative;
+    background:rgba(255,255,255,0.03);
+    border-radius:24px;
+    padding:40px 32px;
+    text-align:center;
+    cursor:pointer;
+    text-decoration:none;
+    display:block;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s;
+    transform-style:preserve-3d;
+    border:1px solid transparent;
+    overflow:hidden;
+  }
+
+  /* per-member color via inline var */
+  .member-card::before{
+    content:'';position:absolute;inset:0;
+    background:var(--grad);opacity:0;
+    transition:opacity .3s;border-radius:24px;
+  }
+  .member-card::after{
+    content:'';position:absolute;inset:-1px;
+    border-radius:25px;
+    background:linear-gradient(135deg,var(--primary),transparent 40%,transparent 60%,var(--primary));
+    opacity:0.15;
+    transition:opacity .3s;
+  }
+  .member-card:hover{
+    transform:translateY(-8px) rotateX(4deg) scale(1.02);
+    box-shadow:0 20px 60px var(--glow), 0 0 0 1px var(--primary);
+  }
+  .member-card:hover::before{opacity:1;}
+  .member-card:hover::after{opacity:0.4;}
+
+  .member-avatar{
+    width:80px;height:80px;border-radius:50%;
+    background:var(--grad);
+    border:2px solid var(--primary);
+    display:flex;align-items:center;justify-content:center;
+    font-size:32px;margin:0 auto 20px;
+    box-shadow:0 0 20px var(--glow);
+    position:relative;z-index:1;
+    transition:transform .3s;
+  }
+  .member-card:hover .member-avatar{
+    transform:scale(1.1) rotateY(10deg);
+    box-shadow:0 0 40px var(--glow);
+  }
+
+  .member-name{
+    font-size:18px;font-weight:800;letter-spacing:3px;
+    color:var(--primary);position:relative;z-index:1;
+    text-shadow:0 0 20px var(--glow);
+  }
+  .member-sub{
+    font-size:11px;color:rgba(255,255,255,0.3);
+    letter-spacing:2px;margin-top:6px;
+    position:relative;z-index:1;
+  }
+  .member-arrow{
+    display:inline-block;margin-top:16px;
+    color:var(--primary);font-size:20px;
+    position:relative;z-index:1;
+    transition:transform .3s;
+  }
+  .member-card:hover .member-arrow{transform:translateX(6px);}
+
+  /* particles */
+  .particle{
+    position:absolute;border-radius:50%;
+    background:var(--primary);opacity:0;
+    animation:particle-float 4s infinite;
+    pointer-events:none;
+  }
+  @keyframes particle-float{
+    0%{opacity:0;transform:translateY(0) scale(0);}
+    20%{opacity:0.5;}
+    100%{opacity:0;transform:translateY(-80px) scale(1.5);}
+  }
+
+  @media(max-width:600px){
+    .family-grid{grid-template-columns:1fr;}
+    header{padding:16px 20px;}
+    main{padding:40px 20px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="stars" id="stars"></div>
+
+<header>
+  <div class="brand">
+    <span class="brand-icon">👑</span>
+    <div>
+      <h1>RAJ DOCUMENTS</h1>
+      <p>Family Archive</p>
+    </div>
+  </div>
+  <a href="/logout" class="logout">Logout</a>
+</header>
+
+<main>
+  <p class="subtitle">Select a family member</p>
+
+  <div class="family-grid">
+    {% set icons = {'ZIDAN':'🧔','ARIZ':'👦','GULAM':'👴','AAYSHA':'👩'} %}
+    {% for m in members %}
+    {% set c = colors[m] %}
+    <a href="/member/{{ m }}" class="member-card"
+       style="--primary:{{ c.primary }};--glow:{{ c.glow }};--grad:{{ c.grad }};"
+       onmouseenter="spawnParticles(this)">
+
+      <!-- particles container -->
+      <div class="p-wrap" style="position:absolute;inset:0;pointer-events:none;"></div>
+
+      <div class="member-avatar">{{ icons[m] }}</div>
+      <div class="member-name">{{ m }}</div>
+      <div class="member-sub">Documents & Photos</div>
+      <div class="member-arrow">→</div>
+    </a>
+    {% endfor %}
+  </div>
+</main>
+
+<script>
+// Stars
+const sc = document.getElementById('stars');
+for(let i=0;i<100;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*2+0.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s;opacity:${Math.random()*0.4+0.1}`;
+  sc.appendChild(s);
+}
+
+// 3D tilt effect
+document.querySelectorAll('.member-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    const x=((e.clientX-r.left)/r.width-0.5)*14;
+    const y=((e.clientY-r.top)/r.height-0.5)*-14;
+    card.style.transform=`translateY(-8px) rotateX(${y}deg) rotateY(${x}deg) scale(1.02)`;
+  });
+  card.addEventListener('mouseleave',()=>{
+    card.style.transform='';
+  });
+});
+
+function spawnParticles(card){
+  const wrap=card.querySelector('.p-wrap');
+  const color=getComputedStyle(card).getPropertyValue('--primary');
+  for(let i=0;i<6;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`
+      width:${4+Math.random()*6}px;height:${4+Math.random()*6}px;
+      background:${color};
+      left:${Math.random()*100}%;
+      bottom:${Math.random()*30}%;
+      animation-delay:${Math.random()*0.5}s;
+      animation-duration:${2+Math.random()*2}s;
+      --primary:${color};
+    `;
+    wrap.appendChild(p);
+    setTimeout(()=>p.remove(),4000);
+  }
+}
+</script>
+</body>
+</html>
